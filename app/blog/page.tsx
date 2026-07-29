@@ -1,44 +1,98 @@
 import Link from 'next/link';
-import { BackBar } from '@/components/navigation/BackBar';
+import { ArrowRight } from 'lucide-react';
 import { BLOG_POSTS } from '@/lib/data';
+import { PageHeader } from '@/components/ui/PageHeader';
+import { EditorialImage } from '@/components/product/ProductImage';
 
-export const metadata = { title: 'Journal' };
+export const metadata = {
+  title: 'Journal',
+  description: 'Styling notes, care guides and announcements from Otteez Collections.',
+};
+
+const TONES = ['#c67139', '#7a8a5e', '#8a4a25'];
 
 export default function BlogIndexPage() {
   const [featured, ...rest] = BLOG_POSTS;
 
   return (
-    <div>
-      <BackBar title="Journal" />
-      <Link
-        href={`/blog/${featured.slug}`}
-        className="relative mx-4 mt-3.5 block h-[130px] overflow-hidden rounded-[20px] bg-[repeating-linear-gradient(45deg,#f0dcc0,#f0dcc0_10px,#e8cda6_10px,#e8cda6_20px)] saturate-[.75] brightness-[1.05]"
-      >
-        <span className="absolute left-3 top-2.5 rounded-pill bg-surface px-2.5 py-1 text-[9px] font-bold uppercase text-terracotta">
-          Featured
-        </span>
-        <span className="absolute bottom-3 left-3 right-3 font-display text-[15px]">
-          {featured.title}
-        </span>
-      </Link>
+    <>
+      <PageHeader
+        eyebrow="Journal"
+        title="Styling notes & guides"
+        description="How to wear it, how to care for it, and what's new at Otteez."
+        crumbs={[{ label: 'Journal' }]}
+      />
 
-      <p className="px-4 pb-1.5 pt-4 text-[11px] font-semibold text-muted">Latest</p>
-      {rest.map((post) => (
+      <div className="shell py-12 lg:py-20">
         <Link
-          key={post.slug}
-          href={`/blog/${post.slug}`}
-          className="flex gap-2.5 border-b border-line/70 px-4 py-3"
+          href={`/blog/${featured.slug}`}
+          className="group grid gap-8 lg:grid-cols-2 lg:items-center lg:gap-14"
         >
-          <div className="h-16 w-[76px] flex-none rounded-[14px] bg-[repeating-linear-gradient(135deg,#f0dcc0,#f0dcc0_5px,#e8cda6_5px,#e8cda6_10px)] saturate-[.7] brightness-[1.06]" />
+          <div className="overflow-hidden rounded-panel shadow-card">
+            <EditorialImage
+              seed={featured.slug}
+              tone={TONES[0]}
+              className="aspect-[3/2] transition-transform duration-700 ease-smooth group-hover:scale-105"
+            />
+          </div>
           <div>
-            <div className="text-[9px] font-bold uppercase tracking-wide text-terracotta">
-              {post.tag}
+            <div className="flex items-center gap-3">
+              <span className="rounded-pill bg-terracotta-100 px-3 py-1 text-xs font-bold uppercase tracking-wider text-terracotta-700">
+                Featured
+              </span>
+              <span className="eyebrow text-ink-400">{featured.tag}</span>
             </div>
-            <div className="my-0.5 font-display text-[12.5px]">{post.title}</div>
-            <div className="text-[10.5px] text-muted">{post.meta}</div>
+            <h2 className="mt-5 font-display text-headline leading-tight text-ink-900 transition-colors group-hover:text-terracotta-700">
+              {featured.title}
+            </h2>
+            <p className="mt-5 text-lg leading-relaxed text-ink-600">{featured.excerpt}</p>
+            <p className="mt-6 flex items-center gap-4 text-sm text-ink-400">
+              {featured.meta}
+              <span className="inline-flex items-center gap-1.5 font-semibold text-terracotta-700">
+                Read article
+                <ArrowRight
+                  size={15}
+                  strokeWidth={2.5}
+                  className="transition-transform duration-200 group-hover:translate-x-1"
+                />
+              </span>
+            </p>
           </div>
         </Link>
-      ))}
-    </div>
+
+        <hr className="my-16 border-line lg:my-20" />
+
+        <h2 className="eyebrow mb-10 text-ink-400">More from the journal</h2>
+        <div className="grid gap-10 md:grid-cols-2 lg:gap-14">
+          {rest.map((post, i) => (
+            <article key={post.slug} className="group">
+              <Link
+                href={`/blog/${post.slug}`}
+                className="block overflow-hidden rounded-card shadow-card"
+              >
+                <EditorialImage
+                  seed={post.slug}
+                  tone={TONES[(i + 1) % TONES.length]}
+                  className="aspect-[3/2] transition-transform duration-700 ease-smooth group-hover:scale-105"
+                />
+              </Link>
+              <div className="pt-6">
+                <p className="eyebrow text-terracotta-600">{post.tag}</p>
+                <h3 className="mt-3 font-display text-2xl leading-snug text-ink-900">
+                  <Link
+                    href={`/blog/${post.slug}`}
+                    className="transition-colors hover:text-terracotta-700"
+                  >
+                    {post.title}
+                  </Link>
+                </h3>
+                <p className="mt-3 leading-relaxed text-ink-600">{post.excerpt}</p>
+                <p className="mt-4 text-sm text-ink-400">{post.meta}</p>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </>
   );
 }

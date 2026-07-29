@@ -1,16 +1,15 @@
-import Link from 'next/link';
-import { HeroBanner } from '@/components/home/HeroBanner';
+import { Hero } from '@/components/home/Hero';
+import { ValueProps } from '@/components/home/ValueProps';
+import { CategoryTiles } from '@/components/home/CategoryTiles';
+import { BentoGrid } from '@/components/home/BentoGrid';
 import { PromoBanner } from '@/components/home/PromoBanner';
-import { NewsletterSignup } from '@/components/home/NewsletterSignup';
+import { StorySection } from '@/components/home/StorySection';
+import { JournalPreview } from '@/components/home/JournalPreview';
 import { ProductGrid } from '@/components/product/ProductGrid';
-import {
-  CATEGORIES,
-  HERO,
-  COUPON,
-  getFeaturedProducts,
-  getNewArrivals,
-  getBestSellers,
-} from '@/lib/data';
+import { SectionHeading } from '@/components/ui/SectionHeading';
+import { Reveal } from '@/components/ui/Reveal';
+import { NewsletterForm } from '@/components/shared/NewsletterForm';
+import { COUPON, getBestSellers, getFeaturedProducts, getNewArrivals } from '@/lib/data';
 
 export default function HomePage() {
   const featured = getFeaturedProducts();
@@ -18,48 +17,127 @@ export default function HomePage() {
   const bestSellers = getBestSellers();
 
   return (
-    <div className="space-y-4">
-      <HeroBanner eyebrow={HERO.eyebrow} title={HERO.title} cta={HERO.cta} />
+    <>
+      <Hero products={featured} />
+      <ValueProps />
 
-      <section>
-        <p className="px-[18px] pb-2 text-[11px] font-semibold uppercase tracking-wide text-muted">
-          Shop by category
-        </p>
-        <div className="scrollbar-none flex gap-2 overflow-x-auto px-[18px] pb-1">
-          {CATEGORIES.map((cat) => (
-            <Link
-              key={cat}
-              href={`/catalogue?category=${cat}`}
-              className="flex-none whitespace-nowrap rounded-pill border border-line px-3.5 py-1.5 text-[11px] font-semibold"
-            >
-              {cat}
-            </Link>
-          ))}
-        </div>
+      <section className="shell py-20 lg:py-28">
+        <Reveal>
+          <SectionHeading
+            eyebrow="Browse"
+            title="Shop by category"
+            description="Five edits covering everything from owambe season to the Monday morning commute."
+            linkHref="/catalogue"
+            linkLabel="All products"
+            className="mb-10 lg:mb-14"
+          />
+        </Reveal>
+        <Reveal delay={1}>
+          <CategoryTiles />
+        </Reveal>
       </section>
 
-      <ProductSection title="Featured Products" products={featured} />
+      <section className="shell pb-20 lg:pb-28">
+        <Reveal>
+          <SectionHeading
+            eyebrow="This week"
+            title="The edit"
+            description="A snapshot of what's moving right now — pieces, offers and reading in one place."
+            className="mb-10 lg:mb-14"
+          />
+        </Reveal>
+        <Reveal delay={1}>
+          <BentoGrid hero={featured[0]} secondary={newArrivals[0] ?? featured[1]} />
+        </Reveal>
+      </section>
 
-      <PromoBanner code={COUPON.code} percent={COUPON.percent} note={COUPON.note} />
+      <section className="shell pb-20 lg:pb-28">
+        <Reveal>
+          <SectionHeading
+            eyebrow="Handpicked"
+            title="Featured pieces"
+            linkHref="/catalogue"
+            className="mb-10 lg:mb-14"
+          />
+        </Reveal>
+        <Reveal delay={1}>
+          <ProductGrid products={featured} />
+        </Reveal>
+      </section>
 
-      <ProductSection title="New Arrivals" products={newArrivals} />
-      <ProductSection title="Best Sellers" products={bestSellers} />
+      <Reveal>
+        <PromoBanner code={COUPON.code} percent={COUPON.percent} note={COUPON.note} />
+      </Reveal>
 
-      <NewsletterSignup />
-    </div>
-  );
-}
+      <section className="shell py-20 lg:py-28">
+        <Reveal>
+          <SectionHeading
+            eyebrow="Just landed"
+            title="New arrivals"
+            linkHref="/catalogue"
+            className="mb-10 lg:mb-14"
+          />
+        </Reveal>
+        <Reveal delay={1}>
+          <ProductGrid products={newArrivals} />
+        </Reveal>
+      </section>
 
-function ProductSection({ title, products }: { title: string; products: ReturnType<typeof getFeaturedProducts> }) {
-  return (
-    <section>
-      <div className="flex items-center justify-between px-[18px] pb-2">
-        <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">{title}</p>
-        <Link href="/catalogue" className="text-[10.5px] font-semibold text-terracotta">
-          See all
-        </Link>
-      </div>
-      <ProductGrid products={products} />
-    </section>
+      <Reveal>
+        <StorySection />
+      </Reveal>
+
+      <section className="shell py-20 lg:py-28">
+        <Reveal>
+          <SectionHeading
+            eyebrow="Customer favourites"
+            title="Best sellers"
+            description="The pieces our customers keep coming back for, ranked by review score."
+            linkHref="/catalogue"
+            className="mb-10 lg:mb-14"
+          />
+        </Reveal>
+        <Reveal delay={1}>
+          <ProductGrid products={bestSellers} />
+        </Reveal>
+      </section>
+
+      <section className="shell pb-20 lg:pb-28">
+        <Reveal>
+          <SectionHeading
+            eyebrow="Journal"
+            title="Styling notes & guides"
+            linkHref="/blog"
+            linkLabel="Read the journal"
+            className="mb-10 lg:mb-14"
+          />
+        </Reveal>
+        <Reveal delay={1}>
+          <JournalPreview />
+        </Reveal>
+      </section>
+
+      <section className="shell pb-8">
+        <Reveal>
+          <div className="relative overflow-hidden rounded-panel bg-gradient-to-br from-terracotta-100 via-terracotta-50 to-sage-50 px-8 py-16 text-center lg:px-16 lg:py-20">
+            <div
+              aria-hidden
+              className="pointer-events-none absolute -left-20 -top-20 h-72 w-72 rounded-full bg-terracotta-200/50 blur-2xl"
+            />
+            <div className="relative mx-auto max-w-xl">
+              <p className="eyebrow text-terracotta-700">Stay in the loop</p>
+              <h2 className="mt-4 font-display text-headline text-ink-900">Join the Otteez list</h2>
+              <p className="mt-4 text-lg text-ink-600">
+                Early access to drops, styling notes, and members-only offers. No spam, unsubscribe
+                any time.
+              </p>
+              <div className="mx-auto mt-8 max-w-md">
+                <NewsletterForm />
+              </div>
+            </div>
+          </div>
+        </Reveal>
+      </section>
+    </>
   );
 }
