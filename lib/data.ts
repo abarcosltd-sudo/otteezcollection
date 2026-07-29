@@ -174,9 +174,49 @@ export const PRODUCTS: Product[] = [
 ];
 
 export const HERO = {
-  eyebrow: 'New Season',
-  title: 'Harmattan Edit',
-  cta: 'Shop Now',
+  eyebrow: 'New season — Harmattan Edit',
+  title: 'Dressed for the\noccasion, built\nfor everyday',
+  subtitle:
+    'Occasion wear, corporate tailoring, and accessories made in Nigeria — cut for real life, priced to actually wear.',
+  cta: 'Shop the collection',
+  secondaryCta: 'Read our story',
+};
+
+export const HERO_STATS = [
+  { value: '10k+', label: 'Orders delivered' },
+  { value: '4.8', label: 'Average rating' },
+  { value: '36', label: 'States covered' },
+];
+
+export const VALUE_PROPS = [
+  {
+    title: 'Nationwide delivery',
+    body: '1–2 days in Lagos and Abuja, 3–5 days everywhere else in Nigeria.',
+    icon: 'truck',
+  },
+  {
+    title: '7-day returns',
+    body: 'Unworn with tags? Send it back within a week, no questions asked.',
+    icon: 'rotate',
+  },
+  {
+    title: 'Pay your way',
+    body: 'Card, bank transfer, USSD, or pay on delivery within Lagos.',
+    icon: 'wallet',
+  },
+  {
+    title: 'Made to last',
+    body: 'Natural fabrics and real leather, checked piece by piece before shipping.',
+    icon: 'sparkles',
+  },
+] as const;
+
+export const CATEGORY_BLURBS: Record<Category, string> = {
+  Women: 'Occasion wear, sets & tailoring',
+  Men: 'Kaftans, agbada & corporate',
+  Footwear: 'Sandals, slides & everyday flats',
+  Bags: 'Totes, leather & carry',
+  Watches: 'Minimal dials & leather straps',
 };
 
 export const COUPON = { code: 'OTTEEZ15', percent: 15, note: 'on all bags this week' };

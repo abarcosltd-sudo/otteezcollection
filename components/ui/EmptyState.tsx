@@ -1,31 +1,39 @@
-import Link from 'next/link';
 import type { LucideIcon } from 'lucide-react';
+import { PackageOpen } from 'lucide-react';
+import { ButtonLink } from '@/components/ui/Button';
+import { cn } from '@/lib/utils';
 
 export function EmptyState({
-  icon: Icon,
+  icon: Icon = PackageOpen,
   title,
   description,
   ctaLabel,
   ctaHref,
+  className,
 }: {
   icon?: LucideIcon;
   title: string;
   description: string;
   ctaLabel?: string;
   ctaHref?: string;
+  className?: string;
 }) {
   return (
-    <div className="flex flex-col items-center gap-2 px-8 py-14 text-center">
-      {Icon && <Icon size={28} strokeWidth={1.5} className="mb-1 text-ink/30" />}
-      <p className="text-[13px] font-semibold">{title}</p>
-      <p className="text-[12px] text-muted">{description}</p>
+    <div
+      className={cn(
+        'col-span-full flex flex-col items-center justify-center rounded-panel border border-dashed border-line-strong bg-surface/50 px-8 py-20 text-center',
+        className
+      )}
+    >
+      <span className="mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-terracotta-50 text-terracotta-500">
+        <Icon size={26} strokeWidth={1.75} />
+      </span>
+      <h2 className="font-display text-title text-ink-900">{title}</h2>
+      <p className="mt-3 max-w-sm text-ink-600">{description}</p>
       {ctaLabel && ctaHref && (
-        <Link
-          href={ctaHref}
-          className="mt-3 rounded-pill bg-ink px-5 py-2.5 text-[11.5px] font-bold uppercase text-surface"
-        >
+        <ButtonLink href={ctaHref} className="mt-8">
           {ctaLabel}
-        </Link>
+        </ButtonLink>
       )}
     </div>
   );

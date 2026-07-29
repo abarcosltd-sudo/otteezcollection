@@ -1,48 +1,99 @@
 'use client';
 
+import { useEffect } from 'react';
+import { X } from 'lucide-react';
+import { Button } from '@/components/ui/Button';
+import { useFocusTrap } from '@/lib/useFocusTrap';
+
+const ROWS = [
+  { size: 'XS', bust: '82', waist: '64', hip: '88' },
+  { size: 'S', bust: '86', waist: '68', hip: '92' },
+  { size: 'M', bust: '90', waist: '72', hip: '96' },
+  { size: 'L', bust: '96', waist: '78', hip: '102' },
+  { size: 'XL', bust: '102', waist: '84', hip: '108' },
+  { size: 'XXL', bust: '108', waist: '90', hip: '114' },
+];
+
+/** Bottom sheet on mobile, centred dialog from `sm` up. */
 export function SizeGuideSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const dialogRef = useFocusTrap<HTMLDivElement>(open);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = '';
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [open, onClose]);
+
   if (!open) return null;
-  const rows = [
-    { size: 'S', bust: '86', waist: '68', hip: '92' },
-    { size: 'M', bust: '90', waist: '72', hip: '96' },
-    { size: 'L', bust: '96', waist: '78', hip: '102' },
-    { size: 'XL', bust: '102', waist: '84', hip: '108' },
-  ];
+
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40" onClick={onClose}>
+    <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center">
+      <button
+        type="button"
+        aria-label="Close size guide"
+        onClick={onClose}
+        className="absolute inset-0 animate-fade-in bg-scrim/50 backdrop-blur-sm"
+      />
+
       <div
-        className="w-full max-w-app rounded-t-[28px] bg-surface p-5 pb-8"
-        onClick={(e) => e.stopPropagation()}
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="size-guide-title"
+        tabIndex={-1}
+        className="glass-strong relative w-full max-w-lg animate-sheet-up rounded-t-panel p-7 outline-none sm:animate-scale-in sm:rounded-panel sm:p-9"
       >
-        <div className="mx-auto mb-4 h-1 w-10 rounded-pill bg-ink/15" />
-        <h2 className="mb-3 font-display text-[16px]">Size Guide (cm)</h2>
-        <table className="w-full text-[11.5px]">
-          <thead>
-            <tr className="text-left text-muted">
-              <th className="pb-2">Size</th>
-              <th className="pb-2">Bust</th>
-              <th className="pb-2">Waist</th>
-              <th className="pb-2">Hip</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((r) => (
-              <tr key={r.size} className="border-t border-line">
-                <td className="py-2 font-semibold">{r.size}</td>
-                <td className="py-2">{r.bust}</td>
-                <td className="py-2">{r.waist}</td>
-                <td className="py-2">{r.hip}</td>
+        <div className="mb-6 flex items-start justify-between gap-4">
+          <div>
+            <h2 id="size-guide-title" className="font-display text-2xl text-ink-900">
+              Size guide
+            </h2>
+            <p className="mt-1.5 text-sm text-ink-500">
+              All measurements in centimetres. Between sizes? Size up for a relaxed fit.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close"
+            className="-mr-2 -mt-1 flex h-10 w-10 flex-none items-center justify-center rounded-full transition-colors hover:bg-ink-900/[0.06]"
+          >
+            <X size={20} strokeWidth={2} />
+          </button>
+        </div>
+
+        <div className="overflow-x-auto">
+          <table className="w-full text-[0.9375rem]">
+            <thead>
+              <tr className="border-b border-line-strong text-left">
+                {['Size', 'Bust', 'Waist', 'Hip'].map((h) => (
+                  <th key={h} className="pb-3 text-xs font-bold uppercase tracking-wider text-ink-400">
+                    {h}
+                  </th>
+                ))}
               </tr>
-            ))}
-          </tbody>
-        </table>
-        <button
-          type="button"
-          onClick={onClose}
-          className="mt-5 w-full rounded-pill bg-ink py-3 text-[12px] font-semibold uppercase text-surface"
-        >
-          Close
-        </button>
+            </thead>
+            <tbody className="divide-y divide-line">
+              {ROWS.map((r) => (
+                <tr key={r.size}>
+                  <td className="py-3 font-semibold text-ink-900">{r.size}</td>
+                  <td className="py-3 text-ink-600">{r.bust}</td>
+                  <td className="py-3 text-ink-600">{r.waist}</td>
+                  <td className="py-3 text-ink-600">{r.hip}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <Button onClick={onClose} fullWidth className="mt-8">
+          Got it
+        </Button>
       </div>
     </div>
   );

@@ -2,58 +2,415 @@
 @tailwind components;
 @tailwind utilities;
 
-html,
-body {
-  background: #e8e0cf;
-  color: #201e1d;
-}
+@layer base {
+  /* ---------------------------------------------------------------------
+     Light theme (default). Colours are space-separated RGB channels so
+     Tailwind's `/<alpha-value>` modifier keeps working.
+     --------------------------------------------------------------------- */
+  :root {
+    --header-height: 4.5rem;
 
-::selection {
-  background: #c67139;
-  color: #fff8ec;
-}
+    --canvas: 244 234 217;
+    --surface: 255 250 242;
+    --sand: 232 220 198;
 
-* {
-  -webkit-tap-highlight-color: transparent;
-}
+    /* Deliberately inverted blocks — dark slab, light text. */
+    --invert-bg: 32 30 29;
+    --invert-fg: 255 250 242;
+    /* Accent for use ON invert slabs. Fixed in both themes — the terracotta
+       ramp flips, so any step of it would go dark against a dark footer. */
+    --invert-accent: 229 174 124;
 
-/* App frame: the design is mobile-first; on wider viewports it sits as a
-   centered column rather than stretching full-bleed, matching the design
-   canvas's own device-frame presentation without faking a phone bezel. */
-.app-frame {
-  max-width: 480px;
-  margin: 0 auto;
-  min-height: 100dvh;
-  background: #f5ead8;
-  position: relative;
-  box-shadow: 0 0 0 1px rgba(32, 30, 29, 0.06);
-}
+    --scrim: 32 30 29;
 
-@media (min-width: 640px) {
-  .app-frame {
-    min-height: calc(100dvh - 48px);
-    margin-top: 24px;
-    margin-bottom: 24px;
-    border-radius: 32px;
-    overflow: hidden;
-    box-shadow: 0 30px 60px -20px rgba(32, 24, 14, 0.35);
+    /* Text ramp: 900 is the strongest text, 300–400 the faintest. */
+    --ink-50: 246 240 231;
+    --ink-100: 235 227 217;
+    --ink-200: 216 206 196;
+    --ink-300: 186 176 168;
+    /* 400 carries the small uppercase meta labels, so it has to clear 4.5:1
+       against both canvas and surface — not just look "faint". */
+    --ink-400: 105 97 91;
+    --ink-500: 125 116 110;
+    --ink-600: 99 91 86;
+    --ink-700: 74 68 65;
+    --ink-800: 51 47 44;
+    --ink-900: 32 30 29;
+
+    --terracotta-50: 253 246 238;
+    --terracotta-100: 249 232 214;
+    --terracotta-200: 241 207 174;
+    --terracotta-300: 229 174 124;
+    --terracotta-400: 216 143 82;
+    --terracotta-500: 198 113 57;
+    --terracotta-600: 171 90 44;
+    --terracotta-700: 138 74 37;
+    --terracotta-800: 111 61 35;
+    --terracotta-900: 92 52 32;
+
+    --sage-50: 242 244 236;
+    --sage-100: 227 232 215;
+    --sage-200: 200 210 177;
+    --sage-300: 168 182 134;
+    --sage-400: 141 157 102;
+    --sage-500: 122 138 94;
+    --sage-600: 95 108 72;
+    --sage-700: 74 84 58;
+    --sage-800: 61 69 49;
+    --sage-900: 52 58 43;
+
+    --color-line: rgba(32, 30, 29, 0.1);
+    --color-line-strong: rgba(32, 30, 29, 0.22);
+
+    --shadow-card: 0 1px 2px rgba(58, 40, 20, 0.04), 0 8px 24px -12px rgba(58, 40, 20, 0.18);
+    --shadow-lift: 0 2px 4px rgba(58, 40, 20, 0.05), 0 24px 48px -20px rgba(58, 40, 20, 0.3);
+    --shadow-panel: 0 1px 2px rgba(58, 40, 20, 0.04), 0 32px 64px -32px rgba(58, 40, 20, 0.28);
+    --shadow-header: 0 1px 0 rgba(32, 30, 29, 0.08), 0 8px 24px -16px rgba(58, 40, 20, 0.3);
+    --shadow-glass: 0 1px 0 rgba(255, 255, 255, 0.5) inset, 0 8px 32px -12px rgba(58, 40, 20, 0.25);
+
+    /* Glass surfaces read as frosted paper in light, smoked glass in dark. */
+    --glass-bg: 255 250 242;
+    --glass-alpha: 0.62;
+    --glass-alpha-strong: 0.82;
+    --glass-border: rgba(255, 255, 255, 0.55);
+
+    color-scheme: light;
+  }
+
+  /* ---------------------------------------------------------------------
+     Dark theme. The ink ramp inverts (900 becomes near-white) but the
+     `invert` pair does NOT — a footer that is a dark slab in light mode
+     stays a dark slab here rather than flipping to a glaring light block.
+     --------------------------------------------------------------------- */
+  .dark {
+    --canvas: 26 23 20;
+    --surface: 35 31 27;
+    --sand: 48 43 37;
+
+    --invert-bg: 16 14 12;
+    --invert-fg: 246 240 231;
+    --invert-accent: 229 174 124;
+
+    --scrim: 0 0 0;
+
+    --ink-50: 38 34 32;
+    --ink-100: 50 45 40;
+    --ink-200: 68 62 55;
+    --ink-300: 92 85 76;
+    /* Mirror of the light-theme constraint — see the note there. */
+    --ink-400: 150 141 128;
+    --ink-500: 172 163 149;
+    --ink-600: 179 170 156;
+    --ink-700: 207 199 186;
+    --ink-800: 230 223 212;
+    --ink-900: 247 242 234;
+
+    /* 500 stays the brand tone; the ends swap so 700 remains a legible
+       link colour against the page in both themes. */
+    --terracotta-50: 42 29 20;
+    --terracotta-100: 58 39 24;
+    --terracotta-200: 85 55 31;
+    --terracotta-300: 125 78 41;
+    --terracotta-400: 168 100 50;
+    --terracotta-500: 198 113 57;
+    --terracotta-600: 217 138 79;
+    --terracotta-700: 232 165 110;
+    --terracotta-800: 240 189 145;
+    --terracotta-900: 247 214 184;
+
+    --sage-50: 28 33 24;
+    --sage-100: 38 45 31;
+    --sage-200: 56 65 42;
+    --sage-300: 79 92 58;
+    --sage-400: 107 122 78;
+    --sage-500: 122 138 94;
+    --sage-600: 151 168 120;
+    --sage-700: 179 196 150;
+    --sage-800: 205 217 182;
+    --sage-900: 227 235 212;
+
+    --color-line: rgba(247, 242, 234, 0.12);
+    --color-line-strong: rgba(247, 242, 234, 0.24);
+
+    --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px -12px rgba(0, 0, 0, 0.6);
+    --shadow-lift: 0 2px 4px rgba(0, 0, 0, 0.35), 0 24px 48px -20px rgba(0, 0, 0, 0.75);
+    --shadow-panel: 0 1px 2px rgba(0, 0, 0, 0.3), 0 32px 64px -32px rgba(0, 0, 0, 0.7);
+    --shadow-header: 0 1px 0 rgba(247, 242, 234, 0.08), 0 8px 24px -16px rgba(0, 0, 0, 0.7);
+    --shadow-glass: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 8px 32px -12px rgba(0, 0, 0, 0.6);
+
+    --glass-bg: 35 31 27;
+    --glass-alpha: 0.6;
+    --glass-alpha-strong: 0.8;
+    --glass-border: rgba(247, 242, 234, 0.12);
+
+    color-scheme: dark;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+    scroll-padding-top: calc(var(--header-height) + 1rem);
+  }
+
+  body {
+    background: rgb(var(--canvas));
+    color: rgb(var(--ink-900));
+    font-size: 1rem;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    /* Theme switches shouldn't strobe. */
+    transition: background-color 0.3s ease, color 0.3s ease;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background: rgb(var(--terracotta-500));
+    color: rgb(var(--invert-fg));
+  }
+
+  /* One consistent focus treatment, only for keyboard users. */
+  :focus-visible {
+    outline: 2px solid rgb(var(--terracotta-600));
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  * {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  input,
+  textarea,
+  select,
+  button {
+    font: inherit;
+    color: inherit;
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+@layer components {
+  /* The single horizontal rhythm every section aligns to. */
+  .shell {
+    width: 100%;
+    max-width: theme('maxWidth.shell');
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+
+  @media (min-width: 768px) {
+    .shell {
+      padding-inline: 2rem;
+    }
+  }
+
+  @media (min-width: 1280px) {
+    .shell {
+      padding-inline: 3rem;
+    }
+  }
+
+  /* ---------------------------------------------------------------------
+     Glassmorphism. Two weights: `.glass` for large frosted panels sitting
+     over content, `.glass-strong` for small chips that need to stay legible
+     over busy artwork. Both fall back to an opaque surface where
+     backdrop-filter is unsupported.
+     --------------------------------------------------------------------- */
+  .glass {
+    background-color: rgb(var(--glass-bg));
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--shadow-glass);
+  }
+
+  .glass-strong {
+    background-color: rgb(var(--glass-bg));
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--shadow-glass);
+  }
+
+  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    .glass {
+      background-color: rgb(var(--glass-bg) / var(--glass-alpha));
+      -webkit-backdrop-filter: blur(20px) saturate(1.6);
+      backdrop-filter: blur(20px) saturate(1.6);
+    }
+
+    .glass-strong {
+      background-color: rgb(var(--glass-bg) / var(--glass-alpha-strong));
+      -webkit-backdrop-filter: blur(28px) saturate(1.8);
+      backdrop-filter: blur(28px) saturate(1.8);
+    }
+  }
+
+  /* Small uppercase label used above section headings and on meta rows. */
+  .eyebrow {
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    line-height: 1.2;
+  }
+
+  /* Show/hide wrapper for dropdowns and drawers. Toggling `visibility`
+     alongside opacity/transform is what keeps a closed panel's links out of
+     the keyboard tab order; the delay lets the exit animation finish first.
+     Drive it with `data-open="true" | "false"`. */
+  .collapsible {
+    --collapse-duration: 300ms;
+    transition:
+      opacity var(--collapse-duration) cubic-bezier(0.22, 1, 0.36, 1),
+      transform var(--collapse-duration) cubic-bezier(0.22, 1, 0.36, 1),
+      visibility 0s linear var(--collapse-duration);
+    visibility: hidden;
+  }
+
+  .collapsible[data-open='true'] {
+    visibility: visible;
+    transition:
+      opacity var(--collapse-duration) cubic-bezier(0.22, 1, 0.36, 1),
+      transform var(--collapse-duration) cubic-bezier(0.22, 1, 0.36, 1),
+      visibility 0s linear 0s;
+  }
+
+  /* Long-form body copy (blog posts, policy text, about). */
+  .prose-otteez p {
+    margin-bottom: 1.25rem;
+    line-height: 1.75;
+    color: rgb(var(--ink-700));
+  }
+
+  .prose-otteez p:first-of-type {
+    font-size: 1.1875rem;
+    line-height: 1.7;
+    color: rgb(var(--ink-800));
   }
 }
 
-.skeleton {
-  background: linear-gradient(90deg, #efe3cd 25%, #f7ecd9 37%, #efe3cd 63%);
-  background-size: 400% 100%;
-  animation: shimmer 1.4s ease infinite;
+@layer utilities {
+  /* Fine tonal grain — keeps large flat colour fields from looking like
+     unfilled boxes. Applied over product art and hero panels. */
+  .grain {
+    position: relative;
+  }
+
+  .grain::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.32;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+  }
+
+  .dark .grain::after {
+    opacity: 0.2;
+    mix-blend-mode: overlay;
+  }
+
+  /* Generated product art. The SVG ships light-theme colours as presentation
+     attributes; where color-mix() is available these rules override them by
+     re-mixing the product's own `--tone` against the live theme tokens, so
+     plates darken with the page instead of staying cream. Ratios mirror
+     PLATE_MIX in lib/imagery.ts. */
+  @supports (color: color-mix(in srgb, red 50%, blue)) {
+    .plate [data-plate='base'] {
+      stop-color: color-mix(in srgb, var(--tone) 14%, rgb(var(--surface)));
+    }
+    .plate [data-plate='mid'] {
+      stop-color: color-mix(in srgb, var(--tone) 34%, rgb(var(--surface)));
+    }
+    .plate [data-plate='glow'] {
+      stop-color: rgb(var(--surface));
+    }
+    .plate [data-plate='accent'] {
+      fill: color-mix(in srgb, var(--tone) 66%, rgb(var(--surface)));
+    }
+    .plate [data-plate='accent-stroke'],
+    .plate [data-plate='accent-stroke'] circle {
+      stroke: color-mix(in srgb, var(--tone) 66%, rgb(var(--surface)));
+    }
+    .plate [data-plate='deep-fill'] {
+      fill: color-mix(in srgb, var(--tone) 55%, rgb(var(--ink-900)));
+    }
+    .plate [data-plate='deep-stroke'] {
+      stroke: color-mix(in srgb, var(--tone) 55%, rgb(var(--ink-900)));
+    }
+  }
+
+  .scrollbar-none {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+
+  .snap-rail {
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 1.25rem;
+  }
+
+  .snap-rail > * {
+    scroll-snap-align: start;
+  }
+
+  .skeleton {
+    background: linear-gradient(
+      90deg,
+      rgb(var(--ink-100)) 25%,
+      rgb(var(--ink-50)) 37%,
+      rgb(var(--ink-100)) 63%
+    );
+    background-size: 400% 100%;
+    animation: shimmer 1.4s ease infinite;
+  }
+
+  /* Reveal-on-scroll. `Reveal` sets data-visible once observed. */
+  .reveal {
+    opacity: 0;
+    transform: translateY(18px);
+    transition:
+      opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .reveal[data-visible='true'] {
+    opacity: 1;
+    transform: none;
+  }
+
+}
+
+/* Stagger helpers for reveal/entrance animations. Deliberately outside
+   @layer utilities: <Reveal> composes these as `delay-${n}`, which Tailwind's
+   content scanner can't see, so layered rules would be purged. */
+.delay-1 {
+  animation-delay: 60ms;
+  transition-delay: 60ms;
+}
+.delay-2 {
+  animation-delay: 120ms;
+  transition-delay: 120ms;
+}
+.delay-3 {
+  animation-delay: 180ms;
+  transition-delay: 180ms;
+}
+.delay-4 {
+  animation-delay: 240ms;
+  transition-delay: 240ms;
 }
 
 @keyframes shimmer {
@@ -65,10 +422,22 @@ body {
   }
 }
 
-.scrollbar-none {
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-}
-.scrollbar-none::-webkit-scrollbar {
-  display: none;
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  /* Reveals must never leave content stuck invisible. */
+  .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+  }
 }
